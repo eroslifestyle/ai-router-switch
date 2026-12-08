@@ -65,7 +65,9 @@ LOCAL_ACT = "coder-next-ablit"
 LOCAL_ACT_FAST = LOCAL_ACT
 # Alias storico: era il modello della sola `local`, ora coincide con LOCAL_ACT
 # (tutto il coding locale è su coder-next-ablit). Tenuto per i riferimenti esistenti.
-LOCAL_PURE = LOCAL_ACT
+# 2026-12-08 (Eros): la modalità `local` pura usa Qwen4-35B-A3B abliterated Q4 su Strata
+# (on-demand :8123, LiteLLM `qwen4-strata`). mix-al/mixql/gpt restano su LOCAL_ACT.
+LOCAL_PURE = "qwen4-strata"
 
 
 # ── Role constants ─────────────────────────────────────────────────────────────

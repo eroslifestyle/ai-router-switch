@@ -108,6 +108,8 @@ MODEL_CONTEXT_MAP = {
     # pratico — se emergono timeout su prompt grandi, la leva è lo shrink target,
     # non questo valore (che deve restare la capacità vera, non una stima).
     "coder-next-ablit": 262_144,
+    # qwen4-strata: Strata, --max-context 65536 nel config del servizio (2026-12-08).
+    "qwen4-strata": 65_536,
     # Gli altri modelli locali (misurati 2026-08-19 su `ollama show` e sulle unit
     # llama.cpp). Senza queste voci cadevano tutti sul default 200.000: il gate
     # lasciava passare corpi fino a 3x la capacita' vera e Ollama li troncava in

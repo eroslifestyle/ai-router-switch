@@ -988,7 +988,8 @@ async def handle(request):
             # via Ollama risponde 500); va tolto SEMPRE, non in base al modello
             # richiesto da Claude Code (opus/sonnet lo supportano). Vedi
             # local_backend.drop_thinking_field.
-            _local_body = _local_mod.drop_thinking_field(_local_body)
+            if _local_model != _local_mod.LOCAL_MODEL_PURE:  # Strata usa `thinking` per l'effort dinamico
+                _local_body = _local_mod.drop_thinking_field(_local_body)
             _local_body = _local_mod.slim_local_body(_local_body, mode)
             _on_upstream_shrink(_local_body)
             _local_body = _local_mod.set_body_model(_local_body, _local_model)

@@ -31,7 +31,7 @@ LOCAL_MODEL_THINK = 'coder-abliterated'
 # Modello della modalità `local` pura (THINK+ACT locale): Qwen3-Coder-Next 80B
 # abliterato servito da Ollama (:11434), mappato in LiteLLM come coder-next-ablit.
 # Solo mode local lo usa; mix-al e gpt restano su code-max (llama.cpp :8083).
-LOCAL_MODEL_PURE = 'coder-next-ablit'
+LOCAL_MODEL_PURE = 'qwen4-strata'  # 2026-12-08: Strata Q4 abliterated (era coder-next-ablit)
 # Nessun fallback: il modello locale ha una sola via, llama.cpp :8083 dietro LiteLLM.
 # L'alias Ollama code-max-ollama e' stato rimosso il 2026-08-04 (duplicazione da 48GB).
 LOCAL_MODEL_FALLBACK = LOCAL_MODEL_CODE  # default quando non specificato
