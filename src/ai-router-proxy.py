@@ -751,6 +751,19 @@ async def handle(request):
     except Exception:
         _body_dict, _req_model = None, ""
 
+    # Scelta dinamica Sonnet→Opus per le sessioni Claude Code complesse (14/12/2026, src/scelta_modello.py).
+    if _body_dict is not None and "/v1/messages" in request.path:
+        try:
+            from scelta_modello import modello_scelto
+            _scelto = modello_scelto(_body_dict, _req_model)
+            if _scelto and _scelto != _req_model:
+                log(f"scelta-modello: {_req_model} -> {_scelto} fp={fp}")
+                _body_dict["model"] = _scelto
+                _req_model = _scelto
+                body = json.dumps(_body_dict).encode()
+        except Exception as _e:
+            log(f"scelta-modello: EXC {_e} fp={fp}")
+
     _relay = StreamingRelay(
         request=request, body=body, mode=mode,
         # fix 2026-09-24: orig = body parsato; era None e request_shape restava vuoto.
