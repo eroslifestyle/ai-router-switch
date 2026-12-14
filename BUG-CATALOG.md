@@ -2,11 +2,11 @@
 
 > Generato automaticamente da `scripts/generate_bug_report.py` a partire da `logs/BUG-CATALOG.jsonl`. Non modificare a mano — rilanciare lo script. Vedi `DEBUG-CATALOG-SPEC.md` per lo schema completo.
 
-**1733 tipi distinti di bug/blocco/errore** · **83481 occorrenze totali** su 17 modalita'.
+**1744 tipi distinti di bug/blocco/errore** · **83498 occorrenze totali** su 17 modalita'.
 
 ## Modalita': `anthropic`
 
-142 tipi distinti, 39432 occorrenze.
+142 tipi distinti, 39438 occorrenze.
 
 ### `rate_limit_429_exhausted` (429)
 
@@ -1307,9 +1307,9 @@
 
 - **Firma**: `77864e7a51a32f02`
 - **Severita'**: info
-- **Occorrenze**: 1238
+- **Occorrenze**: 1244
 - **Prima volta**: 2026-07-30T03:21:40+0200
-- **Ultima volta**: 2026-10-09T18:20:03+0200
+- **Ultima volta**: 2026-10-09T18:49:53+0200
 - **Modalita' coinvolte**: anthropic
 
 ### `tool_isolation_strip`
@@ -16706,7 +16706,117 @@
 
 ## Modalita': `mixaq`
 
-2 tipi distinti, 2 occorrenze.
+13 tipi distinti, 13 occorrenze.
+
+### `relay_error_400` (400)
+
+- **Firma**: `6efe62eb9a432fcd`
+- **Severita'**: 🔴 Errori
+- **Occorrenze**: 1
+- **Prima volta**: 2026-10-13T08:13:58+0200
+- **Ultima volta**: 2026-10-13T08:13:58+0200
+- **Modalita' coinvolte**: mixaq
+- **Esempio**: `event:error data:{"request_id":"3fc234ac-c406-44b8-a296-d3a3cf36f665","code":"InvalidParameter","message":"data: {\"error\":{\"code\":\"invalid_parameter_error\",\"param\":null,\"message\":\"This response_format type is unavailable now\",\"type\":\"invalid_request_error\"},\"id\":\"chatcmpl-0d588aed`
+
+### `relay_error_400` (400)
+
+- **Firma**: `ae5d2c08b20948ad`
+- **Severita'**: 🔴 Errori
+- **Occorrenze**: 1
+- **Prima volta**: 2026-10-13T08:06:25+0200
+- **Ultima volta**: 2026-10-13T08:06:25+0200
+- **Modalita' coinvolte**: mixaq
+- **Esempio**: `event:error data:{"request_id":"f54316a9-e724-46f6-8f3e-821bab68b3d0","code":"InvalidParameter","message":"data: {\"error\":{\"code\":\"invalid_parameter_error\",\"param\":null,\"message\":\"This response_format type is unavailable now\",\"type\":\"invalid_request_error\"},\"id\":\"chatcmpl-400ecac7`
+
+### `relay_error_400` (400)
+
+- **Firma**: `4ffc34d9c4a25f7d`
+- **Severita'**: 🔴 Errori
+- **Occorrenze**: 1
+- **Prima volta**: 2026-10-13T08:06:24+0200
+- **Ultima volta**: 2026-10-13T08:06:24+0200
+- **Modalita' coinvolte**: mixaq
+- **Esempio**: `event:error data:{"request_id":"471155b9-ad0f-40dd-a0a6-45511fe971c4","code":"InvalidParameter","message":"data: {\"error\":{\"code\":\"invalid_parameter_error\",\"param\":null,\"message\":\"This response_format type is unavailable now\",\"type\":\"invalid_request_error\"},\"id\":\"chatcmpl-9701bec5`
+
+### `relay_error_400` (400)
+
+- **Firma**: `8f5b05486e6bece5`
+- **Severita'**: 🔴 Errori
+- **Occorrenze**: 1
+- **Prima volta**: 2026-10-13T08:02:00+0200
+- **Ultima volta**: 2026-10-13T08:02:00+0200
+- **Modalita' coinvolte**: mixaq
+- **Esempio**: `event:error data:{"request_id":"477badd5-3370-450c-b35f-51babb3b1ba7","code":"InvalidParameter","message":"data: {\"error\":{\"code\":\"invalid_parameter_error\",\"param\":null,\"message\":\"This response_format type is unavailable now\",\"type\":\"invalid_request_error\"},\"id\":\"chatcmpl-66137586`
+
+### `relay_error_400` (400)
+
+- **Firma**: `56e96054d56669d2`
+- **Severita'**: 🔴 Errori
+- **Occorrenze**: 1
+- **Prima volta**: 2026-10-13T07:58:39+0200
+- **Ultima volta**: 2026-10-13T07:58:39+0200
+- **Modalita' coinvolte**: mixaq
+- **Esempio**: `event:error data:{"request_id":"c6550ede-7916-48a9-a5ff-94df67a9fd91","code":"InvalidParameter","message":"data: {\"error\":{\"code\":\"invalid_parameter_error\",\"param\":null,\"message\":\"This response_format type is unavailable now\",\"type\":\"invalid_request_error\"},\"id\":\"chatcmpl-5943a2bb`
+
+### `relay_error_400` (400)
+
+- **Firma**: `040be620c602f8d1`
+- **Severita'**: 🔴 Errori
+- **Occorrenze**: 1
+- **Prima volta**: 2026-10-09T19:09:30+0200
+- **Ultima volta**: 2026-10-09T19:09:30+0200
+- **Modalita' coinvolte**: mixaq
+- **Esempio**: `event:error data:{"request_id":"d713fc85-f256-4658-842a-2517694f7132","code":"InvalidParameter","message":"data: {\"error\":{\"code\":\"invalid_parameter_error\",\"param\":null,\"message\":\"This response_format type is unavailable now\",\"type\":\"invalid_request_error\"},\"id\":\"chatcmpl-c437b9a1`
+
+### `relay_error_400` (400)
+
+- **Firma**: `e382051b89869c40`
+- **Severita'**: 🔴 Errori
+- **Occorrenze**: 1
+- **Prima volta**: 2026-10-09T18:42:14+0200
+- **Ultima volta**: 2026-10-09T18:42:14+0200
+- **Modalita' coinvolte**: mixaq
+- **Esempio**: `event:error data:{"request_id":"e34fb6cf-6834-4e7d-896b-faedbf5d8eeb","code":"InvalidParameter","message":"data: {\"error\":{\"code\":\"invalid_parameter_error\",\"param\":null,\"message\":\"This response_format type is unavailable now\",\"type\":\"invalid_request_error\"},\"id\":\"chatcmpl-ae7f7269`
+
+### `relay_error_400` (400)
+
+- **Firma**: `b634f3ab970e8d08`
+- **Severita'**: 🔴 Errori
+- **Occorrenze**: 1
+- **Prima volta**: 2026-10-09T18:39:50+0200
+- **Ultima volta**: 2026-10-09T18:39:50+0200
+- **Modalita' coinvolte**: mixaq
+- **Esempio**: `event:error data:{"request_id":"95635a96-4d55-4ac1-bc9d-61e1014ef99f","code":"InvalidParameter","message":"data: {\"error\":{\"code\":\"invalid_parameter_error\",\"param\":null,\"message\":\"This response_format type is unavailable now\",\"type\":\"invalid_request_error\"},\"id\":\"chatcmpl-f7614717`
+
+### `relay_error_400` (400)
+
+- **Firma**: `b2cce7350e35e3da`
+- **Severita'**: 🔴 Errori
+- **Occorrenze**: 1
+- **Prima volta**: 2026-10-09T18:35:50+0200
+- **Ultima volta**: 2026-10-09T18:35:50+0200
+- **Modalita' coinvolte**: mixaq
+- **Esempio**: `event:error data:{"request_id":"c4ea23ea-328a-48aa-b10b-ca788a6fca65","code":"InvalidParameter","message":"data: {\"error\":{\"code\":\"invalid_parameter_error\",\"param\":null,\"message\":\"This response_format type is unavailable now\",\"type\":\"invalid_request_error\"},\"id\":\"chatcmpl-337137e4`
+
+### `relay_error_400` (400)
+
+- **Firma**: `26cdd24a96d3eaf3`
+- **Severita'**: 🔴 Errori
+- **Occorrenze**: 1
+- **Prima volta**: 2026-10-09T18:29:02+0200
+- **Ultima volta**: 2026-10-09T18:29:02+0200
+- **Modalita' coinvolte**: mixaq
+- **Esempio**: `event:error data:{"request_id":"bb4567f7-4eab-4292-961d-358bbf6a9ef9","code":"InvalidParameter","message":"data: {\"error\":{\"code\":\"invalid_parameter_error\",\"param\":null,\"message\":\"This response_format type is unavailable now\",\"type\":\"invalid_request_error\"},\"id\":\"chatcmpl-fd008fd3`
+
+### `relay_error_400` (400)
+
+- **Firma**: `f8aa660ed91fb245`
+- **Severita'**: 🔴 Errori
+- **Occorrenze**: 1
+- **Prima volta**: 2026-10-09T18:26:36+0200
+- **Ultima volta**: 2026-10-09T18:26:36+0200
+- **Modalita' coinvolte**: mixaq
+- **Esempio**: `event:error data:{"request_id":"71ef7ab2-f1a1-43bd-a99e-3cff72066485","code":"InvalidParameter","message":"data: {\"error\":{\"code\":\"invalid_parameter_error\",\"param\":null,\"message\":\"This response_format type is unavailable now\",\"type\":\"invalid_request_error\"},\"id\":\"chatcmpl-4b29ed77`
 
 ### `empty_response_mixaq` (200)
 
