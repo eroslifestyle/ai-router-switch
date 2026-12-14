@@ -155,6 +155,54 @@ def ensure_tail_cache_breakpoint(body: bytes) -> bytes:
         return body
 
 
+def _ttl_of(block) -> str:
+    """ttl dichiarato dal client su un blocco con cache_control (default API: 5m)."""
+    return str((block.get('cache_control') or {}).get('ttl') or '5m')
+
+
+def _ttls_split(data: dict, pos: int) -> tuple:
+    """ttl dei breakpoint prima e dopo il blocco `pos` del primo messaggio.
+    Ordine di elaborazione API: tools, system, messages."""
+    seq = [b for key in ('tools', 'system') if isinstance(data.get(key), list) for b in data[key]]
+    first = data['messages'][0]['content']
+    seq += first[:pos]
+    cut = len(seq)
+    seq += first[pos + 1:]
+    for msg in data['messages'][1:]:
+        content = msg.get('content') if isinstance(msg, dict) else None
+        seq += [msg] if isinstance(msg, dict) and 'cache_control' in msg else []
+        seq += content if isinstance(content, list) else []
+    ttls = [_ttl_of(b) for b in seq if isinstance(b, dict) and 'cache_control' in b]
+    n_before = sum(1 for b in seq[:cut] if isinstance(b, dict) and 'cache_control' in b)
+    return ttls[:n_before], ttls[n_before:]
+
+
+def ensure_stable_prefix_breakpoint(body: bytes) -> bytes:
+    """Agenti Paperclip (sdk-ts): breakpoint dopo i promemoria fissi del primo messaggio
+    (CLAUDE.md, memoria): identici tra run ma senza breakpoint, ogni run li riscriveva (audit 14/12/2026).
+    Il ttl rispetta la regola API «1h mai dopo 5m»: 1h se esiste un 1h più avanti, e solo se prima
+    non c'è alcun 5m; altrimenti non tocca nulla (14/12: 400 su tutti gli agenti col 5m fisso)."""
+    try:
+        data = json.loads(body)
+        meta = json.loads((data.get('metadata') or {}).get('user_id') or '{}')
+        content = (data.get('messages') or [{}])[0].get('content')
+        if meta.get('cc_entrypoint') != 'sdk-ts' or not isinstance(content, list) or count_breakpoints(data) >= MAX_CACHE_BREAKPOINTS:
+            return body
+        fissi = [i for i, b in enumerate(content) if isinstance(b, dict) and str(b.get('text', '')).startswith('<system-reminder>')]
+        if not fissi or fissi != list(range(len(fissi))) or fissi[-1] >= len(content) - 1 or 'cache_control' in content[fissi[-1]]:
+            return body
+        prima, dopo = _ttls_split(data, fissi[-1])
+        if '1h' in dopo:
+            if '5m' in prima:
+                return body
+            content[fissi[-1]]['cache_control'] = {'type': 'ephemeral', 'ttl': '1h'}
+        else:
+            content[fissi[-1]]['cache_control'] = {'type': 'ephemeral'}
+        return json.dumps(data, ensure_ascii=False).encode('utf-8')
+    except Exception:
+        return body
+
+
 def describe(body: bytes) -> str:
     """Restituisce una stringa diagnostica compatta che riporta
     il numero di breakpoint presenti, il tetto massimo e se l'ultimo
