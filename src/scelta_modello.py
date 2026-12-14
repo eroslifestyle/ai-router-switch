@@ -15,7 +15,7 @@ import time
 
 DIR = os.path.expanduser("~/.cache/scelta-modello")
 OPUS_MODEL = os.environ.get("AIROUTER_SCELTA_MODELLO_OPUS", "claude-opus-5-5")
-ENTRYPOINT = {"claude-vscode", "cli"}
+ENTRYPOINT = {"claude-vscode", "cli", "sdk-ts", "sdk-cli"}  # sdk-* = agenti Paperclip (14/12)
 VALIDITA_S = 7 * 86400
 _cache = {}
 
