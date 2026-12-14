@@ -155,6 +155,44 @@ def ensure_tail_cache_breakpoint(body: bytes) -> bytes:
         return body
 
 
+def _cache_ttls(data: dict) -> list:
+    """TTL dei breakpoint nell'ordine in cui Anthropic li elabora (tools, system, messages)."""
+    blocchi = [t for t in data.get('tools') or [] if isinstance(t, dict)]
+    blocchi += [b for b in data.get('system') or [] if isinstance(b, dict)] if isinstance(data.get('system'), list) else []
+    for msg in data.get('messages') or []:
+        content = msg.get('content') if isinstance(msg, dict) else None
+        blocchi += [b for b in content if isinstance(b, dict)] if isinstance(content, list) else []
+    return [(id(b), b['cache_control'].get('ttl', '5m')) for b in blocchi if isinstance(b.get('cache_control'), dict)]
+
+
+def ensure_stable_prefix_breakpoint(body: bytes) -> bytes:
+    """Agenti Paperclip (sdk-ts): breakpoint dopo i promemoria fissi del primo messaggio
+    (CLAUDE.md, memoria): identici tra run ma senza breakpoint, ogni run li riscriveva (audit 14/12/2026).
+    Anthropic vuole i ttl in ordine non crescente (tutti gli '1h' prima dei '5m'): se dopo c'è un '1h' anche
+    questo è '1h', e se prima c'è un '5m' non si aggiunge niente (14/12: un 5m prima di un 1h dava 400)."""
+    try:
+        data = json.loads(body)
+        meta = json.loads((data.get('metadata') or {}).get('user_id') or '{}')
+        content = (data.get('messages') or [{}])[0].get('content')
+        if meta.get('cc_entrypoint') != 'sdk-ts' or not isinstance(content, list) or count_breakpoints(data) >= MAX_CACHE_BREAKPOINTS:
+            return body
+        fissi = [i for i, b in enumerate(content) if isinstance(b, dict) and str(b.get('text', '')).startswith('<system-reminder>')]
+        if not fissi or fissi != list(range(len(fissi))) or fissi[-1] >= len(content) - 1 or 'cache_control' in content[fissi[-1]]:
+            return body
+        bersaglio = content[fissi[-1]]
+        bersaglio['cache_control'] = {'type': 'ephemeral'}
+        ttls = _cache_ttls(data)
+        pos = [i for i, (bid, _) in enumerate(ttls) if bid == id(bersaglio)][0]
+        prima, dopo = [t for _, t in ttls[:pos]], [t for _, t in ttls[pos + 1:]]
+        if '1h' in dopo:
+            if any(t != '1h' for t in prima):
+                return body
+            bersaglio['cache_control']['ttl'] = '1h'
+        return json.dumps(data, ensure_ascii=False).encode('utf-8')
+    except Exception:
+        return body
+
+
 def describe(body: bytes) -> str:
     """Restituisce una stringa diagnostica compatta che riporta
     il numero di breakpoint presenti, il tetto massimo e se l'ultimo

@@ -329,6 +329,7 @@ async def forward_anthropic(request, body, session):
     # Copre la coda della conversazione con il breakpoint di cache rimasto libero:
     # senza, un contesto lungo viene riprocessato a ogni turno (creation=0) e lo
     # stream rallenta fino a farsi chiudere dal client. No-op se i 4 slot sono pieni.
+    safe_body = cache_optimizer.ensure_stable_prefix_breakpoint(safe_body)
     safe_body = cache_optimizer.ensure_tail_cache_breakpoint(safe_body)
     if _n_srv:
         log(f"anthropic: sanificati {_n_srv} id server_tool_use non conformi")
@@ -553,6 +554,7 @@ async def forward_anthropic_direct(request, body, session):
     # Copre la coda della conversazione con il breakpoint di cache rimasto libero:
     # senza, un contesto lungo viene riprocessato a ogni turno (creation=0) e lo
     # stream rallenta fino a farsi chiudere dal client. No-op se i 4 slot sono pieni.
+    safe_body = cache_optimizer.ensure_stable_prefix_breakpoint(safe_body)
     safe_body = cache_optimizer.ensure_tail_cache_breakpoint(safe_body)
     if _n_srv:
         log(f"anthropic-direct: sanificati {_n_srv} id server_tool_use non conformi")
