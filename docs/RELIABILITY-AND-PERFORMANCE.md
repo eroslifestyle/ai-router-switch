@@ -31,7 +31,7 @@ estimates: every one is cited against its source file or its audit report.
 | 8772 | `minimax` | MiniMax-M3 | MiniMax-M2.7 | pure MiniMax |
 | 8773 | `mix-am` | Anthropic | MiniMax-M2.7 | mixed |
 | 8781 | `mix-am-2` | Anthropic | MiniMax-M2.7 | mixed, aggressive delegation (see below) |
-| 8774 | `mix-al` | Anthropic | local (`code-max`, via LiteLLM on :4000) | mixed |
+| 8774 | `mix-al` | Anthropic | local (`coder-next-ablit`, via LiteLLM on :4000) | mixed |
 | 8775 | `glm` | GLM-5.3 | GLM-4.7 | pure GLM (z.ai) |
 | 8776 | `mix-gm` | GLM-5.3 | MiniMax-M2.7 | mixed |
 | 8784 | `mix-gm-2` | GLM-5.3 | MiniMax-M2.7 | mixed, aggressive delegation |

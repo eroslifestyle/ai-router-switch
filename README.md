@@ -26,7 +26,7 @@ Anthropic  MiniMax   GLM/z.ai   Qwen    local model
 | mix-am | Claude | MiniMax |
 | mix-ag | Claude | GLM (delega forzata) |
 | mix-gm | GLM | MiniMax |
-| mix-al | Claude | local model (code-max) |
+| mix-al | Claude | local model (coder-next-ablit) |
 | local | local model | local model |
 | gpt | local model (code-max) | local model (code-max) |
 | ultra | Claude | GLM (MiniMax for code via CLI) |

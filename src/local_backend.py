@@ -28,11 +28,15 @@ LOCAL_MODEL_FAST = LOCAL_MODEL_CODE
 # Senza questa voce nell'allow-list di resolve_local_model, il THINK di gpt veniva
 # scartato su code-max (:8083) — resolve_route lo instrada bene, ma qui ripiegava.
 LOCAL_MODEL_THINK = 'coder-abliterated'
-# Modello della modalità `local` pura (THINK+ACT locale): Qwen3-Coder-Next 80B
-# abliterato servito da Ollama (:11434), mappato in LiteLLM come coder-next-ablit.
-# Solo mode local lo usa; mix-al e gpt restano su code-max (llama.cpp :8083).
+# ACT di mix-al e mixql (scelta utente 2026-10-04, role_routing.LOCAL_ACT):
+# Qwen3-Coder-Next 80B abliterato servito da Ollama (:11434), mappato in LiteLLM.
+LOCAL_MODEL_ACT = 'coder-next-ablit'
+# code-max (llama.cpp :8083) e LOCAL_MODEL_ACT non devono mai stare in memoria insieme.
+CODE_MAX_UNITS = ('llama-qcnext.service', 'llama-qcnext-always.service')
+# Modello della modalità `local` pura (THINK+ACT locale); gpt resta su
+# AIROUTER_GPT_MODEL (code-max).
 LOCAL_MODEL_PURE = 'qwen4-strata'  # 2026-12-08: Strata Q4 abliterated (era coder-next-ablit)
-# Nessun fallback: il modello locale ha una sola via, llama.cpp :8083 dietro LiteLLM.
+# Nessun fallback fra modelli locali: ognuno ha una sola via dietro LiteLLM.
 # L'alias Ollama code-max-ollama e' stato rimosso il 2026-08-04 (duplicazione da 48GB).
 LOCAL_MODEL_FALLBACK = LOCAL_MODEL_CODE  # default quando non specificato
 # Il client Claude Code taglia a API_TIMEOUT_MS (300s di default): il router DEVE
@@ -113,9 +117,25 @@ def drop_thinking_field(body: bytes) -> bytes:
 
 def resolve_local_model(requested: Optional[str]) -> str:
     """Restituisce il modello richiesto se consentito, altrimenti LOCAL_MODEL_CODE."""
-    if requested in (LOCAL_MODEL_CODE, LOCAL_MODEL_FALLBACK, LOCAL_MODEL_FAST, LOCAL_MODEL_THINK, LOCAL_MODEL_PURE):
+    if requested in (LOCAL_MODEL_CODE, LOCAL_MODEL_FALLBACK, LOCAL_MODEL_FAST, LOCAL_MODEL_THINK, LOCAL_MODEL_PURE, LOCAL_MODEL_ACT):
         return requested
     return LOCAL_MODEL_CODE
+
+
+async def code_max_active() -> bool:
+    """True se un'unità di code-max è accesa. Il gpu-broker esclude già la
+    coabitazione, ma è fail-open: questo controllo vale anche a broker giù.
+    Stato illeggibile = accesa (mai rischiare il doppio 80B)."""
+    try:
+        proc = await asyncio.create_subprocess_exec(
+            'systemctl', '--user', 'is-active', *CODE_MAX_UNITS,
+            stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.DEVNULL)
+        out, _ = await asyncio.wait_for(proc.communicate(), 5)
+    except (OSError, asyncio.TimeoutError):
+        return True
+    states = out.decode().split()
+    return len(states) != len(CODE_MAX_UNITS) or any(
+        s not in ('inactive', 'failed') for s in states)
 
 
 # --- 400 exceed_context_size_error (2026-10-01): llama.cpp rifiuta il prompt
@@ -454,6 +474,19 @@ async def forward_local(
     # "local" nominava un modello Anthropic. Chi poi cercava quale modello locale
     # dava body vuoti non trovava il dato. Stesso difetto chiuso su GLM il 2026-08-19.
     mod_reale = upstream_model or model
+
+    if mod_reale == LOCAL_MODEL_ACT and await code_max_active():
+        msg = (f"{LOCAL_MODEL_ACT} non caricato: code-max è acceso e i due modelli "
+               "non possono stare in memoria insieme. Riprova quando code-max si spegne.")
+        log_fn(f"forward_local: {msg}")
+        debug_catalog.record_event(
+            severity="block", category="local", kind="local_code_max_busy",
+            code=503, snippet=msg)
+        if passthrough:
+            return synthetic_error(503, 'local_unavailable', msg)
+        return web.json_response(
+            {"type": "error", "error": {"type": "local_unavailable", "message": msg}},
+            status=503)
 
     # ISOLAMENTO TOOL: stesso choke-point di glm/qwen/minimax/anthropic, che qui
     # mancava. Il modello locale non puo' eseguire i server-tool di Anthropic ne'

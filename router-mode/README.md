@@ -152,7 +152,7 @@ Planned: badge in GNOME topbar showing `MODE: mix-am` with quick-switch dropdown
 | **mix-gm-2** | 🟢🟠⚡ | GLM 5.2 (THINK) | MiniMax M2.7 (ACT) | same model as THINK | MixGM + delega forzata (deny su coding del THINK) |
 | **mix-ag** | 🔵🟢 | Claude (THINK) | GLM 4.7 (ACT) | same model as THINK | Hybrid: Anthropic planning + GLM cost-efficiency (delega forzata) |
 | **mixql** | 🟣🖥 | Qwen 3.8-max (THINK) | modello locale (ACT) | same model as THINK | Hybrid: Qwen planning + local LLM exec (in card dal 2026-10-06, al posto di mix-am-2) |
-| **mix-al** | 🔵🖥 | Claude (THINK) | code-max (local) | same model as THINK | Hybrid: Anthropic planning + local LLM exec |
+| **mix-al** | 🔵🖥 | Claude (THINK) | coder-next-ablit (local) | same model as THINK | Hybrid: Anthropic planning + local LLM exec |
 | **local** | 🖥️ | code-max | code-max | same model as THINK | Pure local LLM (llama.cpp), full isolation |
 
 The THINK model is always chosen manually by the user; it is never fixed in code and

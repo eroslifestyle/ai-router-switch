@@ -80,7 +80,7 @@ ricade da sé sulla rotta THINK. Nelle modalità miste ne segue che *chi verific
 | `mix-ag` | Anthropic | glm-4.7 | `anthropic-glm` |
 | `mix-gm` | glm-5.2 | MiniMax-M2.7 | `glm-minimax` |
 | `qwen` | qwen3.8-max | qwen3-coder-plus | — |
-| `mix-al` | Anthropic | locale (code-max) | — |
+| `mix-al` | Anthropic | locale (coder-next-ablit) | — |
 | `local` | locale (code-max) | locale (code-max) | — |
 | `gpt` | locale (code-max) | locale (code-max) | — |
 | `ultra` | Anthropic | GLM (MiniMax per codice via CLI) | — |
@@ -232,9 +232,9 @@ conclusione: oggi il comportamento è corretto.
 ### 8. `mix-al` — Claude pensa, il modello locale esegue
 
 - **Fable 5 / Opus 5 / Sonnet 5** fanno il THINK e il VERIFY
-- **code-max**, in locale, esegue
+- **coder-next-ablit**, in locale (Ollama), esegue
 
-THINK e VERIFY restano su Anthropic (Fable 5, Opus 5 o Sonnet 5, scelti dall'utente); solo l'ACT va al modello locale `code-max`. Il provider "local" non ha un modello THINK proprio, quindi in `mix-al` la fase cognitiva non può uscire da Anthropic.
+THINK e VERIFY restano su Anthropic (Fable 5, Opus 5 o Sonnet 5, scelti dall'utente); solo l'ACT va al modello locale `coder-next-ablit` (come in `mixql`, dove il THINK è Qwen). Se `code-max` è acceso il router risponde 503: i due modelli non devono stare in memoria insieme. Il provider "local" non ha un modello THINK proprio, quindi in `mix-al` la fase cognitiva non può uscire da Anthropic.
 
 Quando l'esecuzione locale fallisce, l'escalation risale lungo i tier Anthropic: Sonnet → Opus → Fable.
 
