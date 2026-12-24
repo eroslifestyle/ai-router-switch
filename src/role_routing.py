@@ -68,6 +68,9 @@ LOCAL_ACT_FAST = LOCAL_ACT
 # 2026-12-08 (Eros): la modalità `local` pura usa Qwen4-35B-A3B abliterated Q4 su Strata
 # (on-demand :8123, LiteLLM `qwen4-strata`). mix-al/mixql/gpt restano su LOCAL_ACT.
 LOCAL_PURE = "qwen4-strata"
+# Modelli locali configurati: chiesti per nome restano quelli (KRE-29067). Ogni
+# altro nome va sul modello ACT della modalità, per non caricarne un secondo.
+LOCAL_MODELS = (LOCAL_PURE, LOCAL_ACT, "coder-abliterated")
 
 
 # ── Role constants ─────────────────────────────────────────────────────────────
@@ -305,6 +308,10 @@ def model_provider(model_name: str | None) -> str | None:
     if model_lower.startswith("glm"):
         return "glm"
 
+    # Prima dei prefissi remoti: `qwen4-strata` inizia per "qwen" ma è locale.
+    if model_lower in LOCAL_MODELS:
+        return "local"
+
     # qwen* = LLM, qwq/qvq = legacy reasoning/visione, wan* = immagini,
     # happyhorse* = video (modelli dei servizi nativi Model Studio).
     if model_lower.startswith(("qwen", "qwq", "qvq", "wan", "happyhorse")):
@@ -313,26 +320,28 @@ def model_provider(model_name: str | None) -> str | None:
     # Modelli locali (LiteLLM/llama.cpp su questa macchina): confronto ESATTO o
     # startswith, mai `in`, per non catturare per sbaglio altri nomi. Serve
     # all'isolamento fra modalita': un modello locale non va mai a un provider remoto.
-    if model_lower in ("code-max", "code-max-ollama", "coder-next-ablit") or model_lower.startswith("qcnext"):
+    if model_lower in ("code-max", "code-max-ollama") or model_lower.startswith("qcnext"):
         return "local"
 
     return None
 
 
-def _nativize(provider: str, override: str | None, model_name: str | None) -> str | None:
+def _nativize(mode: str, provider: str, override: str | None, model_name: str | None) -> str | None:
     """Apply nativization: replace foreign model with provider's native executor if needed."""
     if override is not None:
         return override
 
+    # Locale: resta solo un modello configurato chiesto per nome (None = non
+    # riscrivere). Stranieri, dismessi (code-max, qcnext*) e sconosciuti vanno
+    # sul modello usato dall'ACT della modalità.
+    if provider == "local":
+        if model_name and model_name.lower() in LOCAL_MODELS:
+            return None
+        return ROUTING_TABLE[(mode, ROLE_ACT)][1]
+
     foreign = model_provider(model_name)
     if foreign is not None and foreign != provider:
         return _NATIVE_EXECUTOR[provider]
-
-    # Un solo modello locale VIVO: coder-next-ablit. `code-max` (llama.cpp :8083)
-    # e qcnext* sono dismessi dal 2026-10-04 ("tieni solo coder-next-ablit"); se un
-    # client li chiede ancora, senza rimappa il router inoltra un modello morto -> 500.
-    if provider == "local" and model_name and model_name.lower() != LOCAL_ACT:
-        return LOCAL_ACT
 
     return override
 
@@ -368,12 +377,12 @@ def resolve_route(mode: str, model_name: str | None) -> tuple[str, str | None]:
     # First try to lookup (mode, role) in the table
     if (mode, role) in ROUTING_TABLE:
         provider, override = ROUTING_TABLE[(mode, role)]
-        return (provider, _nativize(provider, override, model_name))
+        return (provider, _nativize(mode, provider, override, model_name))
 
     # If role is unknown, use the mode's default provider with model=None
     if role == ROLE_UNKNOWN:
         provider = _MODE_DEFAULT_PROVIDER[mode]
-        return (provider, _nativize(provider, None, model_name))
+        return (provider, _nativize(mode, provider, None, model_name))
 
     # Should never reach here if ROUTING_TABLE and _MODE_DEFAULT_PROVIDER are complete
     raise RuntimeError(

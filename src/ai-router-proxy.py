@@ -972,7 +972,10 @@ async def handle(request):
     elif _provider == "local":
         try:
             import local_backend as _local_mod
-            _local_model = _local_mod.resolve_local_model(_model_override)
+            # Senza override il route garantisce un modello locale configurato
+            # chiesto per nome: si inoltra quello (KRE-29067).
+            _local_model = (_local_mod.resolve_local_model(_model_override) if _model_override
+                            else _req_model.lower())
             # Modalità local pura: istruisci il modello (solo testo) a delegare le
             # immagini ai tool vision_local/ocr_image. mix-al NON riceve l'hint:
             # lì il THINK è Anthropic, che vede le immagini nativamente.
@@ -987,10 +990,6 @@ async def handle(request):
             from gpt_tool_trim import strip_mcp_tools
             _local_body = strip_mcp_tools(_local_body)
             if mode == "local":
-                # Mode local puro usa Qwen3-Coder-Next 80B abliterato (Ollama) di
-                # default; mix-al/gpt restano su code-max. Un override esplicito vince.
-                if not _model_override:
-                    _local_model = _local_mod.LOCAL_MODEL_PURE
                 # Il modello locale è solo-testo: rimuovi le immagini (llama.cpp le
                 # rifiuta con 500) sostituendole con una nota, poi istruisci il
                 # modello a delegarle a vision_local/ocr_image.

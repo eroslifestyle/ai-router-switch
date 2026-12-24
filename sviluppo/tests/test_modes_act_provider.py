@@ -11,7 +11,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
 
-from role_routing import modes_with_act_provider, VALID_MODES, resolve_route
+from role_routing import modes_with_act_provider, VALID_MODES, resolve_route, ROUTING_TABLE, ROLE_ACT, LOCAL_PURE
 
 PROXY = Path(__file__).resolve().parents[2] / "src" / "ai-router-proxy.py"
 
@@ -65,11 +65,21 @@ def test_import_a_livello_di_modulo():
 def test_local_alias_morto_rimappato_su_coder_next():
     """code-max (llama.cpp :8083, dismesso 2026-10-04) e qcnext* non devono essere
     inoltrati tal quali: senza rimappa il router manda un modello morto -> 500.
-    Vanno riscritti sull'unico modello locale vivo (coder-next-ablit)."""
+    Vanno riscritti sul modello usato dall'ACT della modalità."""
     for mode in ("mix-al", "local", "gpt"):
         for dead in ("code-max", "code-max-ollama", "qcnext-mxfp4", "QCNext-MXFP4"):
             provider, override = resolve_route(mode, dead)
             assert provider == "local", (mode, dead, provider)
-            assert override == "coder-next-ablit", (mode, dead, override)
-    # il modello vivo resta servibile (override None = inoltra coder-next-ablit)
-    assert resolve_route("local", "coder-next-ablit") == ("local", None)
+            assert override == ROUTING_TABLE[(mode, ROLE_ACT)][1], (mode, dead, override)
+
+
+def test_local_modello_configurato_chiesto_per_nome_resta():
+    """KRE-29067: nessuna sostituzione silenziosa di un modello locale configurato."""
+    for mode in ("local", "mix-al", "mixql", "gpt"):
+        for nome in ("qwen4-strata", "coder-next-ablit", "coder-abliterated", "Qwen4-Strata"):
+            assert resolve_route(mode, nome) == ("local", None), (mode, nome)
+
+
+def test_local_nome_sconosciuto_va_sul_modello_think_act():
+    for nome in ("un-modello-mai-visto", "MiniMax-M3", "qwen3.8-max", "", None):
+        assert resolve_route("local", nome) == ("local", LOCAL_PURE), nome
