@@ -5,6 +5,7 @@ Covers _guarded_upstream: default ok, attacker host -> default, http non-locale
 stringa vuota/spazzatura -> default. Nessun caso deve sollevare eccezioni.
 """
 
+import importlib.util
 import sys
 from pathlib import Path
 
@@ -87,7 +88,13 @@ def test_no_exception_and_uppercase_host(monkeypatch):
 
 def test_module_constants_guarded(monkeypatch):
     """Le costanti pubbliche restano i default ufficiali a env pulita."""
-    import router_constants as c
+    # Copia fresca: in suite `router_constants` e' gia' in sys.modules, valutato
+    # con gli indirizzi di prova lasciati in os.environ da altri test.
+    monkeypatch.delenv("AIROUTER_MINIMAX_UPSTREAM", raising=False)
+    path = Path(__file__).parent.parent / "src" / "router_constants.py"
+    spec = importlib.util.spec_from_file_location("router_constants_pulito", path)
+    c = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(c)
 
     assert c.ANTHROPIC_UPSTREAM == "https://api.anthropic.com"
     assert c.MINIMAX_UPSTREAM == "https://api.minimaxi.chat/anthropic"

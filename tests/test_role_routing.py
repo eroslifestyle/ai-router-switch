@@ -139,10 +139,10 @@ class TestResolveRouteUnknownRole:
     """
 
     def test_anthropic_unknown_defaults_to_anthropic(self):
-        """anthropic mode + unknown role -> anthropic provider, nativizzato sull'esecutore claude-haiku-4-5-20251001."""
+        """anthropic mode + unknown role -> anthropic provider, nativizzato sull'esecutore claude-haiku-5-5."""
         provider, model_override = rr.resolve_route("anthropic", "MiniMax-M3")
         assert provider == "anthropic"
-        assert model_override == "claude-haiku-4-5-20251001"
+        assert model_override == "claude-haiku-5-5"
 
     def test_minimax_unknown_defaults_to_minimax(self):
         """minimax mode + unknown role -> minimax provider, nativizzato sull'esecutore MiniMax-M2.7."""
@@ -337,7 +337,8 @@ class TestModeListCoherence:
         for mode in rr.VALID_MODES:
             provider, override = rr.resolve_route(mode, "un-modello-mai-visto")
             assert provider in ("anthropic", "minimax", "glm", "qwen", "local")
-            assert override is None
+            # I provider locali rimappano ogni nome non servito sul modello locale.
+            assert override == (rr.LOCAL_ACT if provider == "local" else None), mode
 
 
 class TestQwenMode:
@@ -355,12 +356,12 @@ class TestQwenMode:
 
     def test_qwen_act(self):
         """Qwen ACT nativizza modelli non-Think."""
-        assert rr.resolve_route('qwen', 'claude-haiku-4-5-20251001') == ('qwen', 'qwen3-coder-plus')
+        assert rr.resolve_route('qwen', 'claude-haiku-4-5-20251001') == ('qwen', rr.QWEN_ACT)
 
     def test_qwen_nativizza_modelli_stranieri(self):
         """Bug 404: modelli di altri provider non restano tali."""
-        assert rr.resolve_route('qwen', 'MiniMax-M3') == ('qwen', 'qwen3-coder-plus')
-        assert rr.resolve_route('qwen', 'glm-5.2') == ('qwen', 'qwen3-coder-plus')
+        assert rr.resolve_route('qwen', 'MiniMax-M3') == ('qwen', rr.QWEN_ACT)
+        assert rr.resolve_route('qwen', 'glm-5.2') == ('qwen', rr.QWEN_ACT)
 
     def test_qwen_modello_nativo_non_riscritto(self):
         """Un modello gia' nativo non va riscritto."""
@@ -472,32 +473,33 @@ class TestLocalMode:
     """Test routing per la modalita' local (pura, tutto sul modello locale)."""
 
     def test_local_think(self):
-        """Verifica nativizzazione modelli THINK Anthropic a code-max."""
-        assert rr.resolve_route('local', 'claude-opus-5') == ('local', 'code-max')
-        assert rr.resolve_route('local', 'claude-sonnet-5') == ('local', 'code-max')
-        assert rr.resolve_route('local', 'claude-fable-5') == ('local', 'code-max')
+        """Verifica nativizzazione modelli THINK Anthropic a LOCAL_PURE."""
+        assert rr.resolve_route('local', 'claude-opus-5') == ('local', rr.LOCAL_PURE)
+        assert rr.resolve_route('local', 'claude-sonnet-5') == ('local', rr.LOCAL_PURE)
+        assert rr.resolve_route('local', 'claude-fable-5') == ('local', rr.LOCAL_PURE)
 
     def test_local_act(self):
-        """Verifica nativizzazione modello ACT a code-max.
+        """Verifica nativizzazione modello ACT a LOCAL_PURE.
 
         Era code-fast fino al 2026-08-19: rimosso per decisione utente, in locale
         gira un solo modello.
         """
-        assert rr.resolve_route('local', 'claude-haiku-4-5-20251001') == ('local', 'code-max')
+        assert rr.resolve_route('local', 'claude-haiku-4-5-20251001') == ('local', rr.LOCAL_PURE)
 
     def test_local_nativizza_modelli_stranieri(self):
-        """Modelli di altri provider vengono nativizzati a code-max."""
+        """Modelli di altri provider vengono nativizzati al modello locale."""
         assert rr.resolve_route('local', 'MiniMax-M3') == ('local', rr.LOCAL_ACT_FAST)
         assert rr.resolve_route('local', 'glm-5.2') == ('local', rr.LOCAL_ACT_FAST)
         assert rr.resolve_route('local', 'qwen3.8-max') == ('local', rr.LOCAL_ACT_FAST)
 
     def test_local_modello_nativo_non_riscritto(self):
-        """Un modello gia' nativo non va riscritto."""
-        assert rr.resolve_route('local', 'code-max') == ('local', None)
+        """Il modello locale vivo non va riscritto; `code-max` e' dismesso."""
+        assert rr.resolve_route('local', rr.LOCAL_ACT) == ('local', None)
+        assert rr.resolve_route('local', 'code-max') == ('local', rr.LOCAL_ACT)
 
     def test_local_ruolo_sconosciuto(self):
-        """Un modello mai visto in mode local cade su provider local con override None."""
-        assert rr.resolve_route('local', 'un-modello-mai-visto') == ('local', None)
+        """Un modello mai visto in mode local viene rimappato sul modello locale."""
+        assert rr.resolve_route('local', 'un-modello-mai-visto') == ('local', rr.LOCAL_ACT)
 
     def test_local_in_valid_modes(self):
         """Verifica che 'local' sia nei modi validi."""
