@@ -16,6 +16,7 @@ from router_utils import (
     upstream_timeout_for,
 )
 from router_auth import _load_oauth_token, _reload_oauth_token
+import token_rotazione
 from router_debug import dl
 # A livello modulo, MAI dentro le funzioni: un import locale renderebbe il nome
 # locale all'intera funzione (vedi test_module_names_resolved.py).
@@ -211,6 +212,24 @@ def _merge_beta(headers: dict, *flags: str) -> str:
 
 
 async def forward_anthropic(request, body, session):
+    """Come `_forward_anthropic`, ma sopravvive al rinnovo del token (KRE-28538)."""
+    auth = request.headers.get("Authorization", "")
+    nuovo = token_rotazione.sostituto(auth)
+    if nuovo:
+        log(f"oauth ruotato: token vecchio del client sostituito {request.path}")
+    up = await _forward_anthropic(request, body, session, token=nuovo)
+    if up.status not in (401, 403):
+        return up
+    inviato = nuovo or auth[len("Bearer "):]
+    ritento = await token_rotazione.sostituto_dopo_rifiuto(auth, inviato)
+    if not ritento:
+        return up
+    log(f"oauth ruotato: {up.status} -> ritento con il token attuale {request.path}")
+    up.release()
+    return await _forward_anthropic(request, body, session, token=ritento)
+
+
+async def _forward_anthropic(request, body, session, token=""):
     """Chiama api.anthropic.com con OAuth subscription Bearer."""
     from router_utils import _repair_message_sequence
 
@@ -219,6 +238,10 @@ async def forward_anthropic(request, body, session):
     auth = headers.get("Authorization", "") or headers.get("authorization", "")
 
     if auth.startswith("Bearer sk-ant-oat"):
+        if token:
+            for h in [h for h in headers if h.lower() == "authorization"]:
+                headers.pop(h)
+            headers["Authorization"] = f"Bearer {token}"
         _merge_beta(headers, "oauth-2025-04-20")
     else:
         _reload_oauth_token()
