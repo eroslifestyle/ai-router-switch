@@ -756,6 +756,10 @@ async def handle(request):
         try:
             from scelta_modello import modello_scelto
             _scelto = modello_scelto(_body_dict, _req_model)
+            # I subagent hanno il session_id del padre ma un modello chiesto apposta: restano intatti.
+            if _scelto and request.headers.get("x-claude-code-agent-id"):
+                log(f"scelta-modello: subagent, resta {_req_model} fp={fp}")
+                _scelto = None
             if _scelto and _scelto != _req_model:
                 log(f"scelta-modello: {_req_model} -> {_scelto} fp={fp}")
                 _body_dict["model"] = _scelto

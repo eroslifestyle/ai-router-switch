@@ -4,7 +4,8 @@ Il hook UserPromptSubmit ~/.claude/hooks/scelta-modello.py scrive
 ~/.cache/scelta-modello/<session_id>.json con {"modello": "opus"|"sonnet"} quando un compito
 è complesso. Qui, solo per richieste:
   - di Claude Code VS Code o terminale (metadata.user_id.cc_entrypoint in ENTRYPOINT),
-  - che chiedono un modello Sonnet (il default; subagent Haiku o modelli espliciti intatti),
+  - che chiedono un modello Sonnet (il default; subagent intatti: li esclude il proxy con
+    l'intestazione x-claude-code-agent-id),
 si riscrive il modello in OPUS_MODEL se la sessione è segnata "opus".
 Interruttore: AIROUTER_SCELTA_MODELLO=0 spegne tutto. Funzione pura + lettura file:
 qualunque errore → nessuna modifica.
