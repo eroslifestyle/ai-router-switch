@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- **Routing**: the per-session Opus promotion no longer applies to subagents
+  (requests carrying `x-claude-code-agent-id`): they keep the model they asked
+  for. Before this, Sonnet subagents of a promoted session ran on Opus.
+
 ## v1.1.0 (2026-08-30)
 
 143 commits after v1.0.0. Highlights:
